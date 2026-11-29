@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stations de recharge – UrbanWatt</title>
+  <meta name="description" content="Stations et bornes du réseau de recharge UrbanWatt">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <a class="lien-evitement" href="#liste-stations">Aller à la liste des stations</a>
+
+  <header class="barre">
+    <div class="barre__contenu">
+      <a class="marque" href="/" aria-label="UrbanWatt, accueil">
+        <svg class="pictogramme" viewBox="0 0 24 24" aria-hidden="true">
+          <use href="/img/pictogramme.svg#borne"></use>
+        </svg>
+        <span class="marque__nom">UrbanWatt</span>
+      </a>
+      <p class="etat-api" id="etat-api" role="status">
+        <span class="etat-api__voyant" aria-hidden="true"></span>
+        <span class="etat-api__texte">Connexion à l'API…</span>
+      </p>
+    </div>
+  </header>
+
+  <div class="bandeau-hors-ligne" id="bandeau-hors-ligne" role="alert" hidden>
+    Vous êtes hors ligne. Les données affichées peuvent ne plus être à jour.
+  </div>
+
+  <main class="page">
+    <div class="intro">
+      <h1 class="intro__titre">Stations de recharge</h1>
+      <p class="intro__texte" id="intro-texte">Choisissez une station pour voir ses bornes.</p>
+    </div>
+
+    <section class="statistiques" id="statistiques" aria-labelledby="titre-statistiques" aria-busy="true">
+      <h2 class="visuellement-masque" id="titre-statistiques">Statistiques du réseau</h2>
+      <p class="chargement">Chargement des statistiques…</p>
+    </section>
+
+    <div class="disposition">
+      <nav class="stations" id="liste-stations" aria-labelledby="titre-stations" tabindex="-1">
+        <h2 class="stations__titre" id="titre-stations">Stations</h2>
+        <div id="stations-contenu" aria-busy="true">
+          <p class="chargement">Chargement des stations…</p>
+        </div>
+      </nav>
+
+      <section class="detail" id="detail" aria-live="polite" aria-labelledby="titre-detail">
+        <div class="vide">
+          <svg class="vide__picto" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="/img/pictogramme.svg#borne"></use>
+          </svg>
+          <h2 id="titre-detail" class="vide__titre">Aucune station sélectionnée</h2>
+          <p class="vide__texte">Choisissez une station dans la liste pour afficher ses bornes, leur état et leur activité.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="pied">
+    <p>UrbanWatt, réseau de recharge. Données de démonstration.</p>
+    <p><a href="/docs">Documentation de l'API</a></p>
+  </footer>
+</body>
+</html>

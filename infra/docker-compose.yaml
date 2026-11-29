@@ -1,11 +1,13 @@
-# Projet UrbanWatt : PostgreSQL + pgAdmin
+# Projet UrbanWatt : PostgreSQL + pgAdmin + portail web
 #
-# Lancer, depuis le dossier infra :  docker compose up -d
-# Puis ouvrir pgAdmin : http://localhost:5050
+# Lancer, depuis le dossier infra :  docker compose up -d --build
+# Puis ouvrir le portail : http://localhost:8000
+#      et pgAdmin         : http://localhost:5050
 #
 # Au premier démarrage (base vide), PostgreSQL exécute automatiquement les
 # scripts de sql/init dans l'ordre : création des tables, chargement des
-# CSV de sql/data, puis création des index. Compter environ une minute.
+# CSV de sql/data, index, contraintes d'intégrité, puis rôle applicatif.
+# Compter une à deux minutes.
 #
 # Arrêter (données conservées) :       docker compose down
 # Repartir de zéro (recharger les CSV) : docker compose down -v
@@ -13,19 +15,27 @@
 #
 # Les identifiants sont lus dans infra/.env (ignoré par Git).
 # Modèle à copier : infra/.env.example
+#
+# Sécurité : les ports ne sont ouverts que sur cette machine (127.0.0.1).
+# Une autre machine du réseau ne peut joindre ni PostgreSQL, ni pgAdmin,
+# ni le portail.
 
 name: UrbanWatt
 
 services:
   postgres:
-    image: postgres:latest
+    # Version majeure figée : les correctifs (18.x) s'appliquent, mais jamais
+    # un passage à la version 19, incompatible avec les données du volume.
+    image: postgres:18
     container_name: UrbanWatt-Postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?definir POSTGRES_PASSWORD dans infra/.env}
       POSTGRES_DB: ${POSTGRES_DB:-UrbanWatt}
+      # Mot de passe du rôle applicatif urbanwatt_app (sql/init/05_role_applicatif.sql)
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?definir APP_DB_PASSWORD dans infra/.env}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       # PostgreSQL 18 et plus : monter /var/lib/postgresql (pas /var/lib/postgresql/data)
       - pgdata:/var/lib/postgresql
@@ -48,7 +58,7 @@ services:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@example.com}
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?definir PGADMIN_PASSWORD dans infra/.env}
     ports:
-      - "${PGADMIN_PORT:-5050}:80"
+      - "127.0.0.1:${PGADMIN_PORT:-5050}:80"
     volumes:
       # Conserve la configuration de pgAdmin entre deux redémarrages
       - pgadmin_data:/var/lib/pgadmin
@@ -57,6 +67,27 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+  app:
+    # Portail web : API (FastAPI) + interface, code dans ../app
+    build: ../app
+    container_name: urbanwatt-app
+    environment:
+      # Rôle applicatif aux droits minimaux, jamais le compte postgres.
+      # Le mot de passe passe par PGPASSWORD (lu par psycopg), pas dans l'URL :
+      # aucun caractère spécial à encoder, et il n'apparaît pas dans l'adresse.
+      DATABASE_URL: postgresql://urbanwatt_app@postgres:5432/${POSTGRES_DB:-UrbanWatt}
+      PGPASSWORD: ${APP_DB_PASSWORD:?definir APP_DB_PASSWORD dans infra/.env}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/sante', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
   pgdata:

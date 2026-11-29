@@ -1,0 +1,14 @@
+# Sauvegardes de la base : fichiers binaires volumineux, jamais dans Git.
+# La procédure et la preuve de restauration, elles, sont versionnées.
+sauvegardes/*.dump
+sauvegardes/*.sql.gz
+
+# Secrets (déjà ignorés par infra/.gitignore, répété par sécurité)
+.env
+
+# Fichiers générés par Python et les éditeurs
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.idea/

@@ -1,0 +1,315 @@
+/* =====================================================================
+   UrbanWatt : feuille de style
+   Motif : le panneau d'indication routière (bleu signalisation, liseré
+   blanc en retrait, lettres condensées) réservé à la station choisie.
+   Tout le reste reste sobre.
+   ===================================================================== */
+
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("/fonts/barlow-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 500; font-display: swap; src: url("/fonts/barlow-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url("/fonts/barlow-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-display: swap; src: url("/fonts/barlow-condensed-latin-600-normal.woff2") format("woff2"); }
+
+/* --- Jetons ------------------------------------------------------------ */
+:root {
+  color-scheme: light;
+  --plan: #eef1f4;          /* fond de page, gris aluminium */
+  --surface: #ffffff;
+  --surface-2: #f6f8fa;     /* survol, en-têtes de tableau */
+  --encre: #14202b;         /* texte principal, encre marine */
+  --encre-2: #56626e;       /* texte secondaire */
+  --trait: #d8dee4;         /* filets */
+  --trait-fort: #b9c2cb;
+  --bleu: #0e4f8f;          /* bleu signalisation : panneau, liens, boutons */
+  --bleu-fonce: #0a3c6e;
+  --bleu-voile: #e3edf7;    /* sélection */
+  --ok: #0aac23;            /* états : réservés à l'état des bornes */
+  --attention: #fbb315;
+  --critique: #dc3c3d;
+  --critique-voile: #fdeeee;
+  --rayon: 6px;
+  --police: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --police-panneau: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --plan: #0f151b;
+    --surface: #161d24;
+    --surface-2: #1d262f;
+    --encre: #e8edf2;
+    --encre-2: #9aa6b2;
+    --trait: #2a343e;
+    --trait-fort: #3d4955;
+    --bleu: #1260a8;
+    --bleu-fonce: #8cbcf0;
+    --bleu-voile: #17324d;
+    --critique-voile: #3a1d1f;
+  }
+}
+
+/* --- Base ---------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--plan);
+  color: var(--encre);
+  font: 400 1rem/1.5 var(--police);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+p { margin: 0; }
+
+a { color: var(--bleu); text-underline-offset: 0.15em; }
+a:hover { color: var(--bleu-fonce); }
+@media (prefers-color-scheme: dark) { a { color: #8cbcf0; } a:hover { color: #b9d6f6; } }
+
+:focus-visible { outline: 3px solid var(--bleu); outline-offset: 2px; }
+@media (prefers-color-scheme: dark) { :focus-visible { outline-color: #8cbcf0; } }
+
+.visuellement-masque {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+.lien-evitement {
+  position: absolute; left: 1rem; top: -4rem; z-index: 10;
+  background: var(--surface); padding: 0.5rem 0.75rem; border-radius: var(--rayon);
+}
+.lien-evitement:focus { top: 0.75rem; }
+
+.chiffres { font-variant-numeric: tabular-nums; }
+
+/* --- Barre du haut ------------------------------------------------------- */
+.barre { background: var(--surface); border-bottom: 1px solid var(--trait); }
+.barre__contenu {
+  max-width: 1280px; margin: 0 auto; padding: 0.75rem 1.5rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+}
+.marque { display: flex; align-items: center; gap: 0.5rem; color: var(--encre); text-decoration: none; }
+.marque:hover { color: var(--encre); }
+.pictogramme { width: 28px; height: 28px; color: var(--bleu); }
+@media (prefers-color-scheme: dark) { .pictogramme { color: #8cbcf0; } }
+.marque__nom { font: 600 1.375rem/1 var(--police-panneau); letter-spacing: 0.01em; }
+
+.etat-api { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: var(--encre-2); }
+.etat-api__voyant { width: 8px; height: 8px; border-radius: 50%; background: var(--trait-fort); }
+.etat-api[data-etat="ok"] .etat-api__voyant { background: var(--ok); }
+.etat-api[data-etat="erreur"] .etat-api__voyant { background: var(--critique); border-radius: 1px; }
+
+.bandeau-hors-ligne {
+  background: var(--attention); color: #14202b;
+  text-align: center; padding: 0.5rem 1rem; font-weight: 500;
+}
+
+/* --- Page ---------------------------------------------------------------- */
+.page { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: 2rem 1.5rem 3rem; }
+
+.intro { margin-bottom: 1.5rem; }
+.intro__titre { font-size: 2rem; font-weight: 600; letter-spacing: -0.01em; }
+.intro__texte { color: var(--encre-2); margin-top: 0.25rem; max-width: 60ch; }
+
+.chargement { color: var(--encre-2); padding: 1rem 0; }
+
+/* --- Statistiques du réseau --------------------------------------------- */
+.statistiques {
+  background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon);
+  margin-bottom: 1.5rem; padding: 0 1.25rem;
+}
+.statistiques .chargement { padding: 1rem 0; }
+.statistiques .erreur { margin: 1rem 0; }
+
+.chiffres-cles { display: flex; flex-wrap: wrap; margin: 0; }
+.chiffre-cle {
+  flex: 1 1 9rem; padding: 1rem 1.25rem 1rem 0; margin-right: 1.25rem;
+  border-right: 1px solid var(--trait);
+}
+.chiffre-cle:last-child { border-right: 0; margin-right: 0; }
+.chiffre-cle dt { font-size: 0.875rem; color: var(--encre-2); }
+.chiffre-cle dd { margin: 0.125rem 0 0; font-size: 1.75rem; font-weight: 600; line-height: 1.15; }
+.chiffre-cle__note { display: block; font-size: 0.875rem; font-weight: 400; color: var(--encre-2); }
+.chiffre-cle--parc { flex: 2 1 18rem; }
+
+/* Barre segmentée de l'état du parc (fine, extrémités arrondies, 2 px d'écart) */
+.repartition { display: flex; gap: 2px; height: 8px; margin: 0.625rem 0 0.5rem; }
+.repartition__part { border-radius: 4px; min-width: 4px; }
+.repartition__part--disponible { background: var(--ok); }
+.repartition__part--maintenance { background: var(--attention); }
+.repartition__part--hors_service { background: var(--critique); }
+
+.legende { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; list-style: none; margin: 0; padding: 0; font-size: 0.875rem; color: var(--encre-2); }
+.legende li { display: flex; align-items: center; gap: 0.375rem; }
+.legende strong { color: var(--encre); font-weight: 600; }
+
+/* Voyants d'état : forme ET couleur (lisible sans la couleur) */
+.voyant { display: inline-block; flex: none; width: 10px; height: 10px; }
+.voyant--disponible { background: var(--ok); border-radius: 50%; }
+.voyant--maintenance { border: 2.5px solid var(--attention); border-radius: 50%; }
+.voyant--hors_service { background: var(--critique); border-radius: 1px; transform: rotate(45deg) scale(0.85); }
+
+/* --- Disposition : liste à gauche, détail à droite ---------------------- */
+.disposition { display: grid; grid-template-columns: minmax(18rem, 22rem) 1fr; gap: 1.5rem; align-items: start; }
+
+.stations {
+  background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon);
+  position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.stations:focus { outline: none; }
+.stations__titre {
+  font-size: 1rem; font-weight: 600; padding: 0.875rem 1rem;
+  border-bottom: 1px solid var(--trait);
+}
+#stations-contenu > .chargement { padding: 1rem; }
+#stations-contenu > .erreur { margin: 1rem; }
+
+.ville__nom {
+  position: sticky; top: 0; z-index: 1;
+  background: var(--surface-2); color: var(--encre-2);
+  font-size: 0.875rem; font-weight: 500; padding: 0.375rem 1rem;
+  border-bottom: 1px solid var(--trait);
+}
+.ville ul { list-style: none; margin: 0; padding: 0; }
+
+.station-lien {
+  position: relative; /* contient les textes masqués pour lecteurs d'écran */
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.125rem 0.75rem;
+  padding: 0.625rem 1rem; color: var(--encre); text-decoration: none;
+  border-bottom: 1px solid var(--trait); border-left: 3px solid transparent;
+}
+.station-lien:hover { background: var(--surface-2); color: var(--encre); }
+.station-lien[aria-current="true"] { background: var(--bleu-voile); border-left-color: var(--bleu); }
+.station-lien__nom { font-weight: 500; }
+.station-lien__code { font-size: 0.8125rem; color: var(--encre-2); }
+.station-lien__voyants { grid-row: 1 / span 2; grid-column: 2; display: flex; gap: 4px; align-items: center; }
+.station-lien__voyants .voyant { width: 8px; height: 8px; }
+.station-lien__voyants .voyant--maintenance { border-width: 2px; }
+
+/* --- Détail de la station ----------------------------------------------- */
+.detail { min-width: 0; transition: opacity 0.15s; }
+.detail[aria-busy="true"] { opacity: 0.5; }
+
+.vide {
+  background: var(--surface); border: 1px dashed var(--trait-fort); border-radius: var(--rayon);
+  padding: 3rem 2rem; text-align: center; color: var(--encre-2);
+}
+.vide__picto { width: 48px; height: 48px; color: var(--trait-fort); }
+.vide__titre { font-size: 1.25rem; color: var(--encre); margin: 0.5rem 0 0.25rem; }
+.vide__texte { max-width: 42ch; margin: 0 auto; }
+
+/* Le panneau : bleu signalisation, liseré blanc en retrait, cartouche du pictogramme */
+.panneau {
+  background: var(--bleu); color: #fff;
+  border-radius: 12px; outline: 2px solid #fff; outline-offset: -7px;
+  padding: 1.375rem 1.75rem; display: flex; align-items: center; gap: 1.25rem;
+}
+.panneau__cartouche {
+  flex: none; width: 64px; height: 64px; border-radius: 8px;
+  background: #fff; color: #0e4f8f; display: grid; place-items: center;
+}
+.panneau__cartouche svg { width: 48px; height: 48px; }
+.panneau__nom { font: 600 2.25rem/1.05 var(--police-panneau); letter-spacing: 0.005em; }
+.panneau__ville { font: 600 1.25rem/1.2 var(--police-panneau); opacity: 0.9; margin-top: 0.25rem; }
+
+.fiche { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon); margin-top: 1rem; }
+.fiche__adresse { padding: 1rem 1.25rem; border-bottom: 1px solid var(--trait); color: var(--encre-2); }
+.fiche__adresse strong { color: var(--encre); font-weight: 500; }
+
+.mesures { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; }
+.mesure { padding: 0.875rem 1.25rem; border-bottom: 1px solid var(--trait); border-right: 1px solid var(--trait); }
+.mesure:nth-child(4n) { border-right: 0; }
+.mesure dt { font-size: 0.875rem; color: var(--encre-2); }
+.mesure dd { margin: 0.125rem 0 0; font-size: 1.25rem; font-weight: 600; }
+
+.fiche__parc { padding: 1rem 1.25rem; }
+.fiche__parc .repartition { margin-top: 0.5rem; }
+
+.bornes { margin-top: 1rem; }
+.bornes__titre { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.625rem; }
+
+.tableau-defilant { overflow-x: auto; background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon); }
+table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+th, td { padding: 0.625rem 0.75rem; text-align: left; border-bottom: 1px solid var(--trait); white-space: nowrap; vertical-align: middle; }
+th:first-child, td:first-child { padding-left: 1rem; }
+th:last-child, td:last-child { padding-right: 1rem; }
+thead th { background: var(--surface-2); font-weight: 500; color: var(--encre-2); font-size: 0.875rem; white-space: normal; line-height: 1.25; }
+tbody th { font-weight: 500; }
+tbody tr:last-child > * { border-bottom: 0; }
+td.nombre, th.nombre { text-align: right; font-variant-numeric: tabular-nums; }
+.etat { display: inline-flex; align-items: center; gap: 0.5rem; }
+.discret { color: var(--encre-2); }
+
+/* --- Erreurs ------------------------------------------------------------- */
+.erreur {
+  border-left: 4px solid var(--critique); background: var(--critique-voile);
+  border-radius: 0 var(--rayon) var(--rayon) 0; padding: 1rem 1.25rem;
+}
+.detail > .erreur { border-top: 1px solid var(--trait); border-right: 1px solid var(--trait); border-bottom: 1px solid var(--trait); }
+.erreur__titre { font-size: 1.0625rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+.erreur__titre::before {
+  content: "!"; flex: none; width: 1.25rem; height: 1.25rem; border-radius: 50%;
+  background: var(--critique); color: #fff; font-size: 0.875rem; font-weight: 600;
+  display: grid; place-items: center;
+}
+.erreur__texte { margin-top: 0.25rem; max-width: 65ch; }
+.erreur__code { margin-top: 0.25rem; font-size: 0.875rem; color: var(--encre-2); }
+.erreur__actions { margin-top: 0.75rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+.bouton {
+  display: inline-flex; align-items: center; text-decoration: none;
+  font: 500 0.9375rem/1 var(--police); cursor: pointer;
+  background: var(--bleu); color: #fff; border: 0; border-radius: var(--rayon);
+  padding: 0.625rem 1rem; min-height: 2.5rem;
+}
+.bouton:hover { background: var(--bleu-fonce); color: #fff; }
+@media (prefers-color-scheme: dark) { .bouton:hover { background: #0e4f8f; } }
+.bouton:disabled { opacity: 0.6; cursor: progress; }
+
+/* --- Pied de page -------------------------------------------------------- */
+.pied {
+  border-top: 1px solid var(--trait); color: var(--encre-2); font-size: 0.875rem;
+  padding: 1rem 1.5rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  max-width: 1280px; width: 100%; margin: 0 auto;
+}
+
+/* --- Écrans étroits ------------------------------------------------------ */
+@media (max-width: 1100px) {
+  .mesures { grid-template-columns: repeat(2, 1fr); }
+  .mesure:nth-child(4n) { border-right: 1px solid var(--trait); }
+  .mesure:nth-child(2n) { border-right: 0; }
+}
+@media (max-width: 860px) {
+  .disposition { grid-template-columns: 1fr; }
+  .stations { position: static; max-height: 26rem; }
+  .detail { order: -1; }
+  .chiffres-cles { display: grid; grid-template-columns: 1fr 1fr; }
+  .chiffre-cle { border-right: 0; margin-right: 0; padding-right: 0.75rem; }
+  .chiffre-cle--parc { grid-column: 1 / -1; border-top: 1px solid var(--trait); }
+  .panneau { padding: 1.125rem 1.25rem; gap: 1rem; }
+  .panneau__cartouche { width: 52px; height: 52px; }
+  .panneau__cartouche svg { width: 38px; height: 38px; }
+  .panneau__nom { font-size: 1.75rem; }
+}
+@media (max-width: 520px) {
+  .page { padding: 1.25rem 1rem 2rem; }
+  .intro__titre { font-size: 1.625rem; }
+  .mesure { padding: 0.75rem 1rem; }
+  .mesure dd { font-size: 1.0625rem; }
+  .chiffre-cle dd { font-size: 1.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
+
+@media (forced-colors: active) {
+  .voyant, .repartition__part { forced-color-adjust: none; }
+  .panneau { border: 2px solid CanvasText; }
+}

@@ -4,23 +4,24 @@
 -- Afficher les clients ayant réalisé au moins une session de recharge
 -- dans la station ST-LIL, sans doublon, avec leur nom et leur prénom 
 
-SELECT DISTINCT prenom, nom, stations.code_station
+SELECT DISTINCT clients.id_client, prenom, nom
 	FROM urbanwatt.clients
 Join urbanwatt.vehicules on urbanwatt.vehicules.id_client = urbanwatt.clients.id_client 	
 Join urbanwatt.sessions_recharge on urbanwatt.sessions_recharge.id_vehicule = urbanwatt.vehicules.id_vehicule
 Join urbanwatt.bornes on urbanwatt.bornes.id_borne = urbanwatt.sessions_recharge.id_borne
 Join urbanwatt.stations on urbanwatt.stations.id_station = urbanwatt.bornes.id_station
-Where stations.code_station = 'ST-LIL';
+Where stations.code_station = 'ST-LIL'
+ORDER BY clients.id_client;
 
 -- Question 2 : 
 -- Lister toutes les bornes de la station ST-TOU, avec leur code, leur
 -- puissance, leur type de connecteur et leur état, triées par puissance
 -- décroissante
 
-SELECT DISTINCT stations.code_station, bornes.code_borne, bornes.puissance_kw, bornes.connecteur, bornes.etat
+SELECT stations.code_station, bornes.code_borne, bornes.puissance_kw, bornes.connecteur, bornes.etat
 	FROM urbanwatt.bornes
 Join urbanwatt.stations on urbanwatt.stations.id_station = urbanwatt.bornes.id_station
-Where stations.code_station LIKE 'ST-TOU%'
+Where stations.code_station = 'ST-TOU'
 ORDER BY bornes.puissance_kw DESC;
 
 -- Question 3 : 
@@ -75,7 +76,8 @@ join sessions_recharge on sessions_recharge.id_vehicule = vehicules.id_vehicule
 join bornes on bornes.id_borne = sessions_recharge.id_borne 
 join stations on stations.id_station = bornes.id_station 
 
-where clients.id_client = 10;
+where clients.id_client = 10
+ORDER BY sessions_recharge.debut_session;
 
 -- Question 7
 --  Lister les incidents de gravité haute avec le code de la borne, la

@@ -5,14 +5,16 @@
 -- PostgreSQL refuse désormais les données incohérentes, au lieu de
 -- les détecter après coup.
 --
--- Utilisation : dans pgAdmin, Query Tool sur UrbanWatt, connecté en
--- tant que propriétaire des tables (postgres), puis F5.
+-- Utilisation : exécuté automatiquement par Docker au premier démarrage
+-- de la base (sql/init, après 03_index.sql). Sur une base existante :
+-- dans pgAdmin, Query Tool sur UrbanWatt, connecté en tant que
+-- propriétaire des tables (postgres), puis F5.
 -- Exécuté d'un bloc, le script est « tout ou rien » : si une seule
 -- contrainte échoue, aucune n'est ajoutée.
 --
 -- Une contrainte ne peut être ajoutée que si les données existantes la
 -- respectent. Les règles qui ont encore des anomalies dans les données
--- (voir controle_integrite_urbanwatt.sql) sont traitées à part, en bas
+-- (voir sql/check_integrite_donnees.sql) sont traitées à part, en bas
 -- du fichier.
 -- =====================================================================
 

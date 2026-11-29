@@ -1,6 +1,6 @@
-# Installation de PostgreSQL et pgAdmin avec Docker
+# Installation de PostgreSQL, pgAdmin et du portail avec Docker
 
-La base UrbanWatt et pgAdmin se lancent avec une seule commande. Au premier démarrage, la base est créée et remplie automatiquement à partir des fichiers du dépôt.
+La base UrbanWatt, pgAdmin et le portail web se lancent avec une seule commande. Au premier démarrage, la base est créée et remplie automatiquement à partir des fichiers du dépôt.
 
 ## Prérequis
 
@@ -8,7 +8,7 @@ Docker Desktop installé et démarré (« Engine running » en bas à gauche de 
 
 ## Premier lancement
 
-1. **Créer le fichier de configuration.** Dans le dossier `infra`, copiez `.env.example` en `.env`, puis remplacez les deux mots de passe `changez-moi`. Le fichier `.env` est ignoré par Git.
+1. **Créer le fichier de configuration.** Dans le dossier `infra`, copiez `.env.example` en `.env`, puis remplacez les trois mots de passe : `POSTGRES_PASSWORD` (administrateur de la base), `APP_DB_PASSWORD` (rôle applicatif du portail) et `PGADMIN_PASSWORD`. Choisissez trois mots de passe longs et différents. Le fichier `.env` est ignoré par Git.
 
    ```powershell
    cd infra
@@ -25,8 +25,10 @@ Docker Desktop installé et démarré (« Engine running » en bas à gauche de 
 3. **Lancer**, toujours depuis le dossier `infra` :
 
    ```powershell
-   docker compose up -d
+   docker compose up -d --build
    ```
+
+   `--build` construit l'image du portail web. Il est nécessaire au premier lancement et après chaque modification du code de `app/`.
 
 Au premier démarrage, PostgreSQL exécute les scripts de `sql/init`, dans l'ordre de leur nom :
 
@@ -35,10 +37,27 @@ Au premier démarrage, PostgreSQL exécute les scripts de `sql/init`, dans l'ord
 | `01_UrbanWatt.sql` | Crée le schéma `urbanwatt`, en fait le schéma par défaut de la base, puis crée les 9 tables et leurs clés étrangères |
 | `02_charger_csv_postgresql.sql` | Charge les 9 fichiers CSV de `sql/data` et recale les compteurs d'identifiants |
 | `03_index.sql` | Crée les index décrits dans `creation_index.md` |
+| `04_contrainte_integrite.sql` | Ajoute les contraintes d'intégrité (`CHECK`, `UNIQUE`, exclusion) |
+| `05_role_applicatif.sql` | Crée le rôle `urbanwatt_app` du portail, qui ne peut que lire ce que le portail affiche |
 
-pgAdmin attend la fin de ces scripts avant de démarrer. Comptez environ une minute.
+pgAdmin et le portail attendent la fin de ces scripts avant de démarrer. Comptez une à deux minutes.
+
+Le détail de l'import et des anomalies trouvées dans les données est dans `ajout_tables_et_données.md`.
+
+### Mettre à jour une installation existante
+
+Les scripts de `sql/init` ne s'exécutent que sur une base vide. Si la base a été créée avant l'ajout d'un script (par exemple `04` ou `05`), il faut la recréer :
+
+```powershell
+docker compose down -v
+docker compose up -d --build
+```
+
+`down -v` supprime les données de la base et la configuration de pgAdmin. La base est entièrement reconstruite à partir des CSV. Si vous avez fait des modifications à la main dans la base, sauvegardez-la d'abord (voir `sauvegarde_restauration.md`).
 
 ## Se connecter
+
+**Portail web** : ouvrez http://localhost:8000. Il affiche les stations, puis les bornes d'une station. Son fonctionnement est décrit dans `app/README.md`.
 
 **pgAdmin** : ouvrez http://localhost:5050 et connectez-vous avec `PGADMIN_EMAIL` et `PGADMIN_PASSWORD` (valeurs de `.env`).
 
@@ -75,6 +94,8 @@ Les requêtes s'exécutent sans préfixe ni `SET search_path` : `urbanwatt` est 
 
 ### Depuis un autre client
 
+Les ports ne sont ouverts que sur ce PC (`127.0.0.1`) : une autre machine du réseau ne peut joindre ni la base, ni pgAdmin, ni le portail.
+
 DBeaver, psql installé sur la machine, etc. : hôte `localhost`, port `5432`, base `UrbanWatt`, utilisateur et mot de passe de `.env`.
 
 ## Commandes utiles
@@ -83,17 +104,20 @@ Toutes se lancent depuis le dossier `infra`.
 
 | Commande | Effet |
 |---|---|
-| `docker compose ps` | État des conteneurs. `UrbanWatt-Postgres` doit être `healthy` |
+| `docker compose ps` | État des conteneurs. `UrbanWatt-Postgres` et `urbanwatt-app` doivent être `healthy` |
 | `docker compose logs postgres` | Journal de la base, dont le nombre de lignes chargées par table |
+| `docker compose logs app` | Journal du portail, dont le détail des erreurs techniques |
+| `docker compose up -d --build app` | Reconstruit et relance le portail seul, après une modification de son code |
 | `docker compose down` | Arrête les conteneurs. Les données sont conservées |
 | `docker compose down -v` | Arrête et supprime les données. Le prochain `up` recrée tout depuis les CSV |
 
 ## Points d'attention
 
-- **Les scripts de `sql/init` ne s'exécutent que si la base est vide.** Après avoir modifié un script ou un CSV, repartez de zéro : `docker compose down -v`, puis `docker compose up -d`.
+- **Les scripts de `sql/init` ne s'exécutent que si la base est vide.** Après avoir modifié un script ou un CSV, repartez de zéro : `docker compose down -v`, puis `docker compose up -d --build`.
 - **Pour la même raison, changer un mot de passe dans `.env` après le premier lancement n'a aucun effet** sur la base existante. Il faut repartir de zéro, ou changer le mot de passe dans PostgreSQL (`ALTER USER postgres PASSWORD '...';`).
-- **Ne placez pas d'autres fichiers `.sql` dans `sql/init`.** Tout ce qui s'y trouve est exécuté automatiquement, et une erreur interrompt le démarrage. Les requêtes du projet sont dans `sql/request.sql`.
-- **« port is already allocated »** : un autre programme ou conteneur utilise déjà le port. Arrêtez-le, ou changez `POSTGRES_PORT` ou `PGADMIN_PORT` dans `.env`.
+- **Ne placez pas d'autres fichiers `.sql` dans `sql/init`.** Tout ce qui s'y trouve est exécuté automatiquement, et une erreur interrompt le démarrage. Les requêtes du projet sont dans `sql/03_requetes.sql`.
+- **« port is already allocated »** : un autre programme ou conteneur utilise déjà le port. Arrêtez-le, ou changez `POSTGRES_PORT`, `PGADMIN_PORT` ou `APP_PORT` dans `.env`.
+- **Le portail affiche « Base de données indisponible »** : la base est arrêtée, ou le rôle `urbanwatt_app` n'existe pas encore (base créée avant le script `05`, voir « Mettre à jour une installation existante »), ou `APP_DB_PASSWORD` a changé dans `.env` après la création de la base. `docker compose logs app` indique la cause exacte.
 - **Le conteneur `UrbanWatt-Postgres` s'arrête au premier démarrage** : un script de `sql/init` a échoué. L'erreur est indiquée par `docker compose logs postgres`. Corrigez-la, puis repartez de zéro avec `down -v` et `up -d`.
 
 ## Problèmes rencontrés et solutions
@@ -123,3 +147,17 @@ docker compose down
 docker volume rm urbanwatt_pgadmin_data
 docker compose up -d
 ```
+
+## Rôle applicatif du portail
+
+Le portail web ne se connecte jamais avec `postgres`, qui a tous les droits. Il utilise le rôle `urbanwatt_app`, créé par `sql/init/05_role_applicatif.sql`. Le service `app` de `docker-compose.yaml` lui transmet l'adresse de la base (`DATABASE_URL`) et le mot de passe (`PGPASSWORD`) :
+
+| Paramètre | Valeur |
+|---|---|
+| Hôte | `postgres` depuis un conteneur du même compose, `localhost` depuis ce PC |
+| Port | `5432` |
+| Base | `UrbanWatt` |
+| Utilisateur | `urbanwatt_app` |
+| Mot de passe | `APP_DB_PASSWORD` de `infra/.env` |
+
+Ce rôle peut seulement lire ce que le portail affiche : les tables `stations` et `bornes`, les colonnes `id_borne` et `statut` des incidents, et les colonnes `id_borne`, `debut_session` et `energie_kwh` des sessions. Il n'a aucun accès aux clients, aux véhicules ni aux paiements. Une requête est interrompue au bout de 5 secondes, et le rôle est limité à 20 connexions simultanées. Les tests de ces droits sont décrits dans `docs/tests/strategie_et_resultats_tests.md` (scénario T06).
