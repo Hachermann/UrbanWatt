@@ -37,7 +37,9 @@ L'absence des utilisateurs et des mots de passe est voulue : le fichier de sauve
 
 ## 1. Sauvegarder
 
-1. Dans l'arborescence de pgAdmin, faites un clic droit sur la base **UrbanWatt** > **Backup...**
+1. Dans l'arborescence de pgAdmin, faites un clic droit sur la base **UrbanWatt** (sous **Databases**, icône en forme de cylindre) > **Backup...**
+
+   La fenêtre doit s'intituler **Backup (Database: UrbanWatt)**. Si elle affiche **Backup (Schema: urbanwatt)**, vous avez cliqué sur le schéma : fermez-la et recommencez depuis la base (voir [Points d'attention](#points-dattention)).
 2. Dans l'onglet **General** :
 
    | Champ | Valeur |
@@ -85,6 +87,8 @@ La restauration se fait dans une base **séparée** et **vide**, pour ne jamais 
 
 3. Cliquez sur **Restore**, puis suivez l'avancement dans l'onglet **Processes**.
 
+   La restauration doit se terminer sans erreur. Si pgAdmin signale un échec, ouvrez le détail du processus pour lire l'erreur : les tables et leurs lignes peuvent être présentes alors qu'une contrainte ou un index manque.
+
 Si le fichier ne se trouve plus dans l'espace de stockage de pgAdmin, déposez-le à nouveau depuis le dossier `sauvegardes` avec le bouton d'envoi du **Storage Manager**.
 
 ---
@@ -122,14 +126,20 @@ Les deux résultats doivent être identiques. Avec le jeu de données du projet,
 | `techniciens` | 120 |
 | `vehicules` | 18 000 |
 
-Pour aller plus loin, on peut aussi comparer le nombre d'index et de contraintes des deux bases :
+Des comptages identiques ne suffisent pas : une restauration peut copier toutes les lignes et perdre une contrainte ou un index. On compare donc aussi la structure, avec la requête ci-dessous, lancée elle aussi sur les deux bases :
 
 ```sql
 SELECT
-    (SELECT COUNT(*) FROM pg_indexes WHERE schemaname = 'urbanwatt') AS nb_index,
-    (SELECT COUNT(*) FROM information_schema.table_constraints
-     WHERE constraint_schema = 'urbanwatt')                        AS nb_contraintes;
+    (SELECT COUNT(*) FROM pg_indexes
+     WHERE schemaname = 'urbanwatt')                      AS nb_index,
+    (SELECT COUNT(*) FROM pg_constraint c
+     JOIN pg_namespace n ON n.oid = c.connamespace
+     WHERE n.nspname = 'urbanwatt' AND c.contype <> 'n') AS nb_contraintes;
 ```
+
+Les deux résultats doivent être identiques : 21 index et 47 contraintes avec les scripts du projet.
+
+La requête lit le catalogue `pg_constraint` et non la vue `information_schema.table_constraints` : cette vue ne liste pas les contraintes d'exclusion, elle ne verrait donc pas l'absence de `excl_sessions_borne_occupee`. Les contraintes `NOT NULL` (`contype = 'n'`) sont écartées, car PostgreSQL 18 les range dans ce catalogue et les versions précédentes non.
 
 Une fois la vérification terminée, la base de test peut être supprimée : clic droit sur **urbanwatt_test** > **Delete**.
 
@@ -178,6 +188,7 @@ docker exec UrbanWatt-Postgres dropdb -U postgres urbanwatt_test
 
 ## Points d'attention
 
+- **Sauvegarder la base, pas le schéma.** Problème rencontré le 29/11/2026 : la sauvegarde avait été lancée par un clic droit sur le schéma `urbanwatt`. pgAdmin ne sauvegarde alors que le contenu du schéma, sans l'extension `btree_gist` dont dépend la contrainte d'exclusion `excl_sessions_borne_occupee` (une borne ne sert qu'une session à la fois). À la restauration, la création de cette contrainte échoue (« data type integer has no default operator class for access method "gist" ») : les comptages sont identiques, mais la base restaurée a une contrainte et un index de moins. Une sauvegarde de la base entière contient l'extension et se restaure sans erreur.
 - **Le schéma par défaut n'est pas restauré.** Le réglage « schéma par défaut = `urbanwatt` » appartient à la base, pas à son contenu, et `pg_dump` ne le sauvegarde pas. Dans la base restaurée, il faut préfixer les tables (`urbanwatt.clients`) ou commencer par `SET search_path TO urbanwatt;`. Pour rétablir le réglage : `ALTER DATABASE urbanwatt_test SET search_path TO urbanwatt, public;`
 - **Restaurer dans une base vide.** Une restauration dans une base qui contient déjà les tables provoque des erreurs (« already exists ») et peut dupliquer des données.
 - **Sauvegarder avant toute remise à zéro.** `docker compose down -v` supprime définitivement les données de la base, et la réinitialisation de pgAdmin supprime son espace de stockage.

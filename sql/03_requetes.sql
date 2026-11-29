@@ -579,7 +579,7 @@ WITH terminees AS (
            LAG(s.energie_kwh)   OVER w AS energie_precedente
     FROM sessions_recharge s
     WHERE s.statut = 'terminee'
-    WINDOW w AS (PARTITION BY s.id_vehicule ORDER BY s.debut_session)
+    WINDOW w AS (PARTITION BY s.id_vehicule ORDER BY s.debut_session, s.id_session)  -- id_session départage deux sessions commencées à la même minute
 )
 SELECT v.immatriculation,
        t.debut_precedente,
@@ -589,4 +589,4 @@ SELECT v.immatriculation,
 FROM terminees t
 JOIN vehicules v ON v.id_vehicule = t.id_vehicule
 WHERE t.energie_kwh > t.energie_precedente
-ORDER BY v.id_vehicule, t.debut_session;
+ORDER BY v.id_vehicule, t.debut_session, t.id_session;

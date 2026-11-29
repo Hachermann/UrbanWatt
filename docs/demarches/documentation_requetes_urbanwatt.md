@@ -280,6 +280,8 @@ Exemple fictif pour un véhicule, avec `LAG(energie_kwh) OVER (PARTITION BY id_v
 | 2026-04-21 10:50 | 24,59 | 23,56 | oui |
 | 2026-04-24 18:50 | 18,10 | 24,59 | non |
 
+**Attention aux égalités dans l'`ORDER BY`.** Si deux lignes d'une même partition ont la même valeur de tri, leur ordre n'est pas défini : `LAG` peut renvoyer l'une ou l'autre, et le résultat peut changer d'une exécution à l'autre. On ajoute donc une colonne unique au tri, par exemple `ORDER BY debut_session, id_session` (Q31).
+
 `LAG` accepte aussi un décalage et une valeur par défaut : `LAG(energie_kwh, 2, 0)` renvoie l'énergie d'il y a deux sessions, ou 0 s'il n'y en a pas. Utilisé dans Q31.
 
 #### La clause `WINDOW`
@@ -290,7 +292,7 @@ Quand plusieurs fonctions utilisent la même fenêtre, on la nomme une fois pour
 LAG(s.debut_session) OVER w AS debut_precedente,
 LAG(s.energie_kwh)   OVER w AS energie_precedente
 ...
-WINDOW w AS (PARTITION BY s.id_vehicule ORDER BY s.debut_session)
+WINDOW w AS (PARTITION BY s.id_vehicule ORDER BY s.debut_session, s.id_session)
 ```
 
 #### Fenêtre calculée après un `GROUP BY`
@@ -1195,7 +1197,7 @@ WITH terminees AS (
            LAG(s.energie_kwh)   OVER w AS energie_precedente
     FROM sessions_recharge s
     WHERE s.statut = 'terminee'
-    WINDOW w AS (PARTITION BY s.id_vehicule ORDER BY s.debut_session)
+    WINDOW w AS (PARTITION BY s.id_vehicule ORDER BY s.debut_session, s.id_session)
 )
 SELECT v.immatriculation,
        t.debut_precedente,
@@ -1205,7 +1207,7 @@ SELECT v.immatriculation,
 FROM terminees t
 JOIN vehicules v ON v.id_vehicule = t.id_vehicule
 WHERE t.energie_kwh > t.energie_precedente
-ORDER BY v.id_vehicule, t.debut_session;
+ORDER BY v.id_vehicule, t.debut_session, t.id_session;
 ```
 
 **Fonctionnement.** C'est la requête la plus technique du projet.
@@ -1215,10 +1217,13 @@ ORDER BY v.id_vehicule, t.debut_session;
 3. **Le filtre sur `terminee` est placé dans la CTE, avant le calcul de `LAG`.** C'est le point essentiel : la fenêtre ne voit que des sessions terminées, et la « précédente » est donc bien la session terminée précédente. Si on filtrait après, la précédente pourrait être une session annulée, dont l'énergie vaut `NULL`, et la comparaison serait faussée.
 4. **La comparaison se fait dans la requête principale**, car on ne peut pas filtrer sur `LAG` dans la requête qui le calcule (§2.1).
 5. **La première session de chaque véhicule** a une énergie précédente `NULL`. `energie_kwh > NULL` n'est pas vrai, la ligne est donc écartée naturellement, ce qui est correct : il n'y a rien à comparer.
+6. **`id_session` départage les sessions qui commencent à la même minute.** 37 véhicules ont deux sessions terminées avec la même date de début (des chevauchements présents dans les données, voir `sql/check_integrite_donnees.sql`). Trié sur `debut_session` seul, l'ordre de ces deux sessions n'est pas défini : `LAG` peut prendre l'une ou l'autre comme « précédente ». Avec `id_session` en second critère, la plus ancienne dans la base passe en premier, et le résultat est toujours le même.
 
 **Notions :** `LAG` et clause `WINDOW` (§2.13), CTE (§2.12), ordre d'exécution (§2.1).
 
-**Résultat :** 99 465 sessions en hausse par rapport à la session terminée précédente du même véhicule.
+**Résultat :** 99 463 sessions en hausse par rapport à la session terminée précédente du même véhicule.
+
+> **Correction par rapport à la version initiale.** Sans `id_session` dans le tri, la requête n'était pas déterministe : elle a renvoyé 99 465 lignes lors de la rédaction de cette documentation, puis 99 463 sur Docker, avec les mêmes données. L'écart venait des 37 véhicules qui ont deux sessions commencées à la même minute. Le second critère de tri fixe le résultat à 99 463.
 
 ---
 
@@ -1237,5 +1242,6 @@ ORDER BY v.id_vehicule, t.debut_session;
 | Division de deux entiers | Taux toujours égal à 0 | Multiplier d'abord par `100.0` | Q30 |
 | `NOT IN` avec une sous-requête pouvant contenir `NULL` | Aucune ligne renvoyée | `NOT EXISTS` | Q4 |
 | Filtre appliqué après `LAG` | La « précédente » peut être une session annulée | Filtrer avant le calcul de la fenêtre | Q31 |
+| Tri d'une fenêtre sur une colonne qui a des doublons | Résultat différent d'une exécution à l'autre (99 465 puis 99 463 lignes) | Ajouter un identifiant au tri : `ORDER BY debut_session, id_session` | Q31 |
 | Absence d'`ORDER BY` | Ordre des lignes imprévisible | Toujours trier explicitement | Q6 |
 | Valeur de statut mal orthographiée (`terminée`) | 0 ligne, sans erreur | Vérifier les valeurs avec `SELECT DISTINCT statut FROM ...` | Toutes |
