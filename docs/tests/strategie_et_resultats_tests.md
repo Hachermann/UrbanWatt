@@ -204,6 +204,7 @@ Toutes les requêtes du portail sont paramétrées (`%(id)s`) : une valeur envoy
 | Import : chemins relatifs, ordre d'exécution des scripts, compteurs d'identifiants | Voir `docs/demarches/ajout_tables_et_données.md`, section 3 |
 | Montants et énergies en `decimal` sans précision | `numeric` à 2 décimales ; résultats des 31 requêtes identiques |
 | MCD : RÉGLER en 0,n alors que la base interdit deux paiements pour une session | Cardinalité corrigée en 0,1 |
+| Schéma physique (`MLD_Database.png`) exporté de dbdiagram avant les changements de types et de contraintes : types `decimal`, table nommée `incident`, lien paiement-session affiché en plusieurs-à-un | Image régénérée le 29/11/2026 à partir du schéma créé par les scripts : types `numeric`, 9 tables, clés et contraintes d'unicité, un paiement au plus par session ; source Mermaid dans `MCD_Database.md` |
 | pgAdmin : « failed to resolve host 'UrbanWatt' » | Champ Host = `postgres` (nom du service Docker), voir `installation_pgadmin_postgres.md` |
 | Base accessible à tout compte PostgreSQL, ports ouverts sur toutes les interfaces | Droit de connexion retiré à `PUBLIC`, ports limités à `127.0.0.1` |
 | Portail : rôle `urbanwatt_api` créé à la main, autorisé à lire toutes les tables (clients et paiements compris), mot de passe par défaut écrit dans le code | Rôle `urbanwatt_app` créé au démarrage, limité aux tables et colonnes affichées ; mot de passe transmis par Docker (`PGPASSWORD`), retiré du code |

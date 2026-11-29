@@ -2,7 +2,7 @@
 
 Base PostgreSQL d'un réseau de bornes de recharge pour véhicules électriques. Ce document explique les 31 requêtes du projet, de la sélection simple aux fonctions de fenêtre. La section 2 détaille les fonctions SQL utilisées, et chaque requête y renvoie.
 
-Les requêtes elles-mêmes sont dans `sql/03_requetes.sql`. Les résultats indiqués (nombre de lignes, valeurs) ont été obtenus en exécutant les requêtes sur le jeu de données CSV fourni, sous PostgreSQL 16.
+Les requêtes elles-mêmes sont dans `sql/03_requetes.sql`. Les résultats indiqués (nombre de lignes, valeurs) ont été obtenus en exécutant les requêtes sur le jeu de données CSV fourni, sous PostgreSQL 16, puis vérifiés le 29/11/2026 sur l'environnement Docker du projet (PostgreSQL 18) : une capture par requête dans `docs/captures/` (`T03_Q01.png` à `T03_Q31.png`).
 
 ## Sommaire
 

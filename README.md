@@ -52,7 +52,7 @@ UrbanWatt/
 │   ├── Schema_DB/
 │   │   ├── MCD_Database.md              MCD (schéma et cardinalités justifiées) et MLD
 │   │   ├── MCD_Database.png             Image du MCD
-│   │   ├── MLD_Database.png             Schéma physique (dbdiagram)
+│   │   ├── MLD_Database.png             Image du schéma physique (tables, types, clés)
 │   │   └── dictionnaire_donnees.md      Type et signification de chaque colonne
 │   ├── demarches/
 │   │   ├── installation_pgadmin_postgres.md   Lancement avec Docker
@@ -62,13 +62,14 @@ UrbanWatt/
 │   │   └── sauvegarde_restauration.md         Sauvegarde et restauration
 │   ├── tests/
 │   │   └── strategie_et_resultats_tests.md    Scénarios, résultats, risques
-│   └── captures/                   Captures d'écran des résultats
+│   └── captures/                   Captures des tests sur Docker (voir captures/README.md)
 ├── infra/
 │   ├── docker-compose.yaml         PostgreSQL + pgAdmin + portail
 │   ├── .env.example                Modèle de configuration, sans secret
 │   └── pgadmin/servers.json        Serveur pré-enregistré dans pgAdmin
 ├── sauvegardes/
-│   └── README.md                   Procédure et preuve de restauration
+│   ├── README.md                   Procédure et résultat de la restauration
+│   └── preuve_restauration.png     Capture des comptages des deux bases
 └── sql/
     ├── init/                       Exécutés automatiquement au premier démarrage
     │   ├── 01_UrbanWatt.sql             Schéma : tables, clés primaires et étrangères
@@ -94,14 +95,18 @@ UrbanWatt/
 | Rôle applicatif aux droits minimaux | `sql/init/05_role_applicatif.sql` |
 | MCD, MLD, dictionnaire, règles de gestion | `docs/Schema_DB/` et `docs/besoin_et_regles_de_gestion.md` |
 | Docker Compose et exemple de variables | `infra/docker-compose.yaml`, `infra/.env.example` |
-| Procédure de sauvegarde et preuve de restauration | `docs/demarches/sauvegarde_restauration.md`, `sauvegardes/README.md` |
-| Stratégie de tests, résultats, risques | `docs/tests/strategie_et_resultats_tests.md` |
+| Procédure de sauvegarde et preuve de restauration | `docs/demarches/sauvegarde_restauration.md`, `sauvegardes/README.md`, `sauvegardes/preuve_restauration.png` |
+| Stratégie de tests, résultats, risques | `docs/tests/strategie_et_resultats_tests.md` ; captures dans `docs/captures/` |
 | Plan de tâches | `docs/repartition_taches.md` |
 | Portail web : API et page | `app/` ; démarrage, routes, erreurs et sécurité dans `app/README.md` |
 
 ## Requêtes SQL
 
-Les 31 requêtes du catalogue sont traitées dans `sql/03_requetes.sql` : les questions 1 à 15 (obligatoires), 16 à 24 (5 au minimum demandées) et 25 à 31 (approfondissement). Chaque requête est numérotée et précédée de son énoncé.
+Les 31 requêtes du catalogue sont traitées dans `sql/03_requetes.sql` : les questions 1 à 15 (obligatoires), 16 à 24 (5 au minimum demandées) et 25 à 31 (approfondissement). Chaque requête est numérotée et précédée de son énoncé. Les 31 ont été exécutées sur Docker, avec une capture par requête dans `docs/captures/`.
+
+## Tests
+
+Les 11 scénarios de tests (démarrage, imports, requêtes, persistance, restauration, sécurité, portail) ont été exécutés le 29/11/2026 sur l'environnement Docker. Statut global : **Réussite**. Détail, risques et corrections : [`docs/tests/strategie_et_resultats_tests.md`](docs/tests/strategie_et_resultats_tests.md).
 
 ## Sécurité
 

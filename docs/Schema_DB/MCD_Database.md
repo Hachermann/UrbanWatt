@@ -70,4 +70,101 @@ Chaque association disparaît : l'identifiant de l'entité côté 0,n, 0,1 ou 1,
 - **INCIDENT** (id_incident, date_signalement, date_resolution, categorie, gravite, statut, description, #id_borne)
 - **INTERVENTION** (id_intervention, date_debut, date_fin, statut, compte_rendu, #id_incident, #id_technicien)
 
-Identifiant souligné, clé étrangère précédée de #. Le schéma physique est dans `MLD_Database.png`, et le type et la signification de chaque colonne dans `dictionnaire_donnees.md`.
+Identifiant souligné, clé étrangère précédée de #. Le type et la signification de chaque colonne sont dans `dictionnaire_donnees.md`.
+
+## Schéma physique
+
+Le même modèle, tel que PostgreSQL le crée avec `sql/init/01_UrbanWatt.sql`, `03_index.sql` et `04_contrainte_integrite.sql` : tables, types, clés et contraintes d'unicité. Une image du même schéma est disponible pour le rapport : `MLD_Database.png`.
+
+Lecture : **PK** clé primaire, **FK** clé étrangère, **UK** contrainte d'unicité. Au bout des liens, `||` signifie « exactement un », `o|` « zéro ou un », `o{` « zéro ou plusieurs » et `|{` « un ou plusieurs ». Les colonnes sans mention « NULL » sont obligatoires (`NOT NULL`). Les contraintes `CHECK` et la contrainte d'exclusion des sessions ne sont pas représentées : elles sont détaillées dans `sql/init/04_contrainte_integrite.sql`.
+
+```mermaid
+---
+title: MLD UrbanWatt (schéma urbanwatt, PostgreSQL)
+---
+erDiagram
+    stations ||--|{ bornes : "comporte"
+    bornes ||--o{ sessions_recharge : "accueille"
+    bornes ||--o{ incidents : "concerne"
+    clients ||--o{ vehicules : "possède"
+    vehicules ||--o{ sessions_recharge : "effectue"
+    sessions_recharge ||--o| paiements : "réglée par"
+    incidents ||--o{ interventions : "traite"
+    techniciens ||--o{ interventions : "réalise"
+
+    stations {
+        int id_station PK
+        varchar(255) code_station UK
+        varchar(255) nom_station
+        varchar(255) ville
+        varchar(255) adresse
+        date date_ouverture
+    }
+    bornes {
+        int id_borne PK
+        int id_station FK
+        varchar(255) code_borne UK
+        numeric(6,2) puissance_kw
+        varchar(255) connecteur
+        varchar(255) etat
+    }
+    clients {
+        int id_client PK
+        varchar(255) prenom
+        varchar(255) nom
+        varchar(255) email UK
+        varchar(255) ville
+        date date_inscription
+    }
+    vehicules {
+        int id_vehicule PK
+        int id_client FK
+        varchar immatriculation UK
+        varchar marque
+        varchar modele
+        numeric(6,2) capacite_batterie_kwh
+    }
+    sessions_recharge {
+        int id_session PK
+        int id_borne FK
+        int id_vehicule FK
+        timestamp debut_session
+        timestamp fin_session "NULL si annulée"
+        numeric(8,2) energie_kwh "NULL si annulée"
+        numeric(10,2) cout_eur "NULL si annulée"
+        varchar(255) statut
+    }
+    paiements {
+        int id_paiement PK
+        int id_session FK,UK "au plus 1 paiement par session"
+        timestamp date_paiement
+        numeric(10,2) montant_eur
+        varchar(255) mode_paiement
+        varchar(255) statut
+    }
+    incidents {
+        int id_incident PK
+        int id_borne FK
+        timestamp date_signalement
+        timestamp date_resolution "NULL si ouvert"
+        varchar categorie
+        varchar gravite
+        varchar statut
+        text description
+    }
+    techniciens {
+        int id_technicien PK
+        varchar(255) prenom
+        varchar(255) nom
+        varchar(255) email UK
+    }
+    interventions {
+        int id_intervention PK
+        int id_incident FK
+        int id_technicien FK
+        timestamp date_debut
+        timestamp date_fin "NULL si en cours"
+        varchar statut
+        text compte_rendu
+    }
+```
