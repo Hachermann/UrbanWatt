@@ -131,7 +131,7 @@ Statuts possibles : À faire · En cours · Bloqué · Terminé. Mis à jour le 
 - [x] Procédure de lancement et problèmes rencontrés (`docs/demarches/installation_pgadmin_postgres.md`)
 
 ### T11 · Portail web
-- **Responsable :** Alexis
+- **Responsable :** Pierre
 - **Statut :** Terminé
 - **Terminé le :** 29/11
 - **Détails :** API et page web de consultation des stations et des bornes, connectées à la base avec le rôle `urbanwatt_app`.
