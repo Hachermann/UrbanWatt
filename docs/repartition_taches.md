@@ -25,7 +25,7 @@ Statuts possibles : À faire · En cours · Bloqué · Terminé. Mis à jour le 
 | T08 · Rédiger le rapport | Pierre, Alexis | À faire |
 | T09 · Préparer la soutenance | Pierre, Alexis | À faire |
 | T10 · Environnement Docker | Alexis | Terminé |
-| T11 · Portail web | Alexis | Terminé |
+| T11 · Portail web | Pierre | Terminé |
 | T12 · Tests | Alexis | Terminé |
 
 ---
