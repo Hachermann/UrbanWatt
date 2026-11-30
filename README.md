@@ -8,8 +8,8 @@ Projet transversal « Conception, administration et exploitation d'une plateform
 
 | Membre | Compte GitHub | Contributions principales |
 |---|---|---|
-| Pierre Paquet-Deom | `seth` | MCD et MLD, création des tables, import des CSV, index, contraintes et contrôle d'intégrité |
-| Alexis Alzaga | `Hachermann` | Requêtes SQL et leur documentation, environnement Docker, portail web, sécurité, sauvegarde et restauration |
+| Pierre Paquet-Deom | `seth` | MCD et MLD, création des tables, import des CSV, index, contraintes et contrôle d'intégrité, portail web,  |
+| Alexis Alzaga | `Hachermann` | Requêtes SQL et leur documentation, environnement Docker, sécurité, sauvegarde et restauration |
 
 Le rapport et la soutenance sont préparés ensemble. Le détail des tâches, des responsables et de leur avancement est dans [`docs/repartition_taches.md`](docs/repartition_taches.md).
 
